@@ -3,8 +3,8 @@ version: 3
 
 images:
   base_image:
-    name: registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.16
-    # name: quay.io/fedora/fedora:41    # Gaat Goed
+    # name: registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.16
+    name: quay.io/fedora/fedora:41    # Gaat Goed
 
 dependencies:
   # Use python3
@@ -60,4 +60,4 @@ additional_build_steps:
 options:
   tags:
     - ee3
-  package_manager_path: "/usr/bin/microdnf"  # Alleen bij RHEL images
+  # package_manager_path: "/usr/bin/microdnf"  # Alleen bij RHEL images
