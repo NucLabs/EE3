@@ -1,0 +1,2 @@
+2026-02-16 10:56:44,618 ERROR 'ansible_creator.cli.process_pending_logs' Missing required argument 'project-type'.
+Choose from: collection, playbook, execution_env

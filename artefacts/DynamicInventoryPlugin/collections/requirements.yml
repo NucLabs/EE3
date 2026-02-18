@@ -1,0 +1,4 @@
+---
+collections:
+  - name: nuclabs.dyninv
+    source: https://galaxy.ansible.com
