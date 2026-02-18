@@ -3,8 +3,8 @@ version: 3
 
 images:
   base_image:
-    # name: registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.16
-    name: quay.io/fedora/fedora:41    # Gaat Goed
+    name: registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.16
+    # name: quay.io/fedora/fedora:41    # Gaat Goed
 
 dependencies:
   # Use python3
@@ -24,7 +24,7 @@ dependencies:
     - krb5-workstation
     - krb5-devel
     - gcc
-    - python3-devel
+    - python3.11-devel
     - freetds-devel
     - openssl-devel
 
@@ -47,17 +47,22 @@ additional_build_files:
 additional_build_steps:
   append_base:
     - RUN $PYCMD -m pip install -U pip
+  prepend_builder:
+    - RUN rpm -ivh https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
   append_galaxy:
     - COPY _build/dyninv /usr/share/ansible/collections/ansible_collections/nuclabs/dyninv/
+  prepend_final:
+    - RUN rpm -ivh https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
   append_final:
+    - RUN /usr/bin/microdnf install -y --nodocs --setopt install_weak_deps=0 gcc python3.11-devel freetds-devel
     - RUN $PYCMD -m pip uninstall -y pymssql && PYMSSQL_BUILD_WITH_BUNDLED_FREETDS=0 $PYCMD -m pip install --no-cache-dir --no-binary pymssql pymssql
     - RUN sed -i 's/dns_lookup_realm = false/dns_lookup_realm = true/' /etc/krb5.conf
     - RUN sed -i '/dns_lookup_realm/a\    dns_lookup_kdc = true' /etc/krb5.conf
-    - RUN sed -i 's/^#    default_realm = EXAMPLE.COM/    default_realm = EXAMPLE.COM/' /etc/krb5.conf
+    - RUN sed -i 's/^#    default_realm = EXAMPLE.COM/    default_realm = NUCLABS.NL/' /etc/krb5.conf
     - RUN sed -i 's|KEYRING:persistent:%{uid}|FILE:/tmp/krb5cc_%{uid}|' /etc/krb5.conf
 
 
 options:
   tags:
-    - ee3
-  # package_manager_path: "/usr/bin/microdnf"  # Alleen bij RHEL images
+    - nuclabs.azurecr.io/ee3-rhel-sql:latest
+  package_manager_path: "/usr/bin/microdnf"  # Alleen bij RHEL images
